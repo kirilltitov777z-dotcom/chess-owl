@@ -1,0 +1,16 @@
+[project]
+name = "chess-owl"
+version = "0.1.0"
+description = "Chess analysis helper: best moves, forced mates, rating-tank mode and move watching"
+requires-python = ">=3.10"
+dependencies = ["python-chess>=1.999"]
+
+[project.scripts]
+chess-owl = "chess_owl.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["chess_owl"]

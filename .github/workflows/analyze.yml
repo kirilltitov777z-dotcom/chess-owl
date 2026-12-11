@@ -1,0 +1,53 @@
+name: analyze
+
+on:
+  workflow_dispatch:
+    inputs:
+      fen:
+        description: "FEN позиции"
+        required: false
+        default: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+      depth:
+        description: "Глубина поиска"
+        required: false
+        default: "18"
+      mode:
+        description: "Режим"
+        required: false
+        default: "best"
+        type: choice
+        options: [best, mate, tank]
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq stockfish
+          python -m pip install -e .
+      - name: Run analysis
+        env:
+          FEN: ${{ inputs.fen }}
+          DEPTH: ${{ inputs.depth }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          {
+            echo "## chess-owl report"
+            echo '```'
+            echo "FEN: $FEN"
+            echo "Mode: $MODE | depth: $DEPTH"
+            echo
+            case "$MODE" in
+              mate) chess-owl mate --fen "$FEN" --depth "$DEPTH" --max 5 ;;
+              tank) chess-owl tank --fen "$FEN" --depth "$DEPTH" -n 3 ;;
+              *)    chess-owl best --fen "$FEN" --depth "$DEPTH" -n 5 ;;
+            esac
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
