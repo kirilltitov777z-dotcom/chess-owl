@@ -49,10 +49,18 @@ jobs:
           chmod +x dist/chess-owl/chess-owl
           tar -czf chess-owl-linux.tar.gz -C dist chess-owl
 
+      - name: Build offline HTML client
+        run: python app/build.py
+
       - uses: actions/upload-artifact@v4
         with:
           name: chess-owl-linux
           path: chess-owl-linux.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chess-owl-html
+          path: chess-owl.html
 
       - name: Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
