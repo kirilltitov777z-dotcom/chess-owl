@@ -322,8 +322,9 @@
   }
 
   function mateSearch(st, plies) {
-    var attacker = st.turn;
+    var attacker = st.turn, nodes = 0, LIMIT = 150000;
     function attack(s, left) {
+      if (++nodes > LIMIT) return null;
       var moves = legalMoves(s);
       for (var i = 0; i < moves.length; i++) {
         var m = moves[i], ns = make(s, m), reply = legalMoves(ns);
@@ -336,6 +337,7 @@
       return null;
     }
     function defend(s, left) {
+      if (++nodes > LIMIT) return null;
       var moves = legalMoves(s), best = null;
       for (var i = 0; i < moves.length; i++) {
         var m = moves[i], ns = make(s, m);
